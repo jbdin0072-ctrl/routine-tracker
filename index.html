@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>주간 루틴 체크표</title>
+<meta name="theme-color" content="#1f9d55">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1612);--ink:light-dark(#14241b,#e6efe8);--mute:light-dark(#5b6b61,#9aaba0);--line:light-dark(#e2e8e3,#26342b);--soft:light-dark(#f1f6f2,#16211a);--leaf:light-dark(#1f9d55,#3cc874);--today:light-dark(#ff6b4a,#ff8a6e);--box:light-dark(#ffffff,#0b110d);--c:clamp(34px,8.6vw,58px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left))}
+button,input{font:inherit;color:inherit}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--box);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.icon{width:40px;padding:0;font-size:20px;line-height:1}
+.btn:focus-visible,.ck:focus-visible,.del:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--leaf) 55%,transparent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:12px}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0}
+.range{margin:6px 0 0;color:var(--mute);font-weight:600;white-space:nowrap}
+.nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:0 0 12px;min-height:20px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.dot.ok{background:var(--leaf)}.dot.wait{background:#e0a200}.dot.off{background:var(--today)}
+.quote{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border-radius:14px;background:var(--soft)}
+.quote .qm{font-size:40px;line-height:.8;font-weight:800;color:var(--leaf);flex:none;margin-top:4px}
+.quote p{margin:0;font-size:17px;font-weight:600;line-height:1.45;text-wrap:balance}
+.quote cite{display:block;margin-top:4px;font-size:13px;font-style:normal;color:var(--mute)}
+.card{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--box)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,var(--c))}
+.grid>div{border-bottom:1px solid var(--line);display:grid;place-items:center;min-height:52px}
+.grid>.nm{padding:8px 10px 8px 16px;font-weight:600;line-height:1.3;display:flex;align-items:center;gap:8px}
+.grid>.hd{min-height:46px;background:var(--soft);font-weight:800;font-size:17px}
+.grid>.hd.nm{font-size:14px;color:var(--mute);font-weight:700}
+.hd.sun span{color:light-dark(#d23c3c,#ff7d7d)}
+.hd.sat span{color:light-dark(#2f6bd6,#7ea8ff)}
+.hd.t span{background:var(--today);color:#fff;border-radius:999px;width:32px;height:32px;display:grid;place-items:center}
+.cell.t{background:color-mix(in srgb,var(--today) 8%,transparent)}
+.ck{width:100%;height:100%;min-height:52px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ck span{width:28px;height:28px;border-radius:8px;border:2px solid light-dark(#c9d3cc,#3a4a40);display:grid;place-items:center;transition:transform .15s,background .15s,border-color .15s}
+.ck svg{width:18px;height:18px;opacity:0}
+.ck[aria-pressed=true] span{background:var(--leaf);border-color:var(--leaf);transform:scale(1.06)}
+.ck[aria-pressed=true] svg{opacity:1}
+.del{border:0;background:color-mix(in srgb,var(--today) 14%,transparent);color:light-dark(#c2401f,#ff9b82);border-radius:8px;font-size:13px;font-weight:700;padding:4px 8px;cursor:pointer;white-space:nowrap}
+.empty{padding:28px 16px;text-align:center;color:var(--mute)}
+.add{display:flex;gap:8px;padding:12px;background:var(--soft)}
+.add input,.set input{flex:1;min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--box);width:100%}
+.sum{margin-top:22px;border-radius:16px;background:var(--soft);padding:20px 0 16px}
+.sum h2{font-size:18px;margin:0 16px 12px;font-weight:800}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:0 16px}
+.pct{font-size:clamp(52px,12vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--leaf)}
+.pct small{font-size:.45em;margin-left:2px}
+.cnt{font-weight:700;white-space:nowrap}
+.msg{color:var(--mute);font-size:15px;width:100%;margin:6px 0 0}
+.track{height:12px;border-radius:999px;background:light-dark(#dde7df,#223028);margin:14px 16px 18px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--leaf);border-radius:999px;transition:width .3s}
+.days{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,var(--c));align-items:end}
+.days .lb{padding-left:16px;font-size:14px;font-weight:700;color:var(--mute);padding-bottom:22px}
+.dc{display:grid;justify-items:center;gap:4px}
+.col{width:16px;height:70px;border-radius:6px;background:light-dark(#dde7df,#223028);display:flex;align-items:flex-end;overflow:hidden}
+.col i{display:block;width:100%;background:var(--leaf);border-radius:6px}
+.dc.t .col i{background:var(--today)}
+.dc b{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dn{font-size:13px;font-weight:800}
+.set{margin-top:22px;border:1.5px solid var(--line);border-radius:16px;padding:0 16px}
+.set summary{cursor:pointer;font-weight:800;padding:14px 0;list-style:none}
+.set summary::-webkit-details-marker{display:none}
+.set p{font-size:14px;color:var(--mute);margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+@media (max-width:420px){.grid>.nm{padding-left:12px;font-size:14.5px}.ck span{width:26px;height:26px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>주간 루틴</h1>
+    <p class="range" id="range"></p>
+  </div>
+  <div class="nav">
+    <button class="btn icon" id="prev" aria-label="이전 주">‹</button>
+    <button class="btn" id="now" hidden>이번 주</button>
+    <button class="btn icon" id="next" aria-label="다음 주">›</button>
+    <button class="btn" id="editBtn">루틴 편집</button>
+    <button class="btn pri" id="install" hidden>앱 설치</button>
+  </div>
+</header>
+<p class="sync" role="status"><span class="dot" id="dot"></span><span id="syncText">이 기기에 저장 중</span></p>
+
+<figure class="quote" aria-label="오늘의 한 줄">
+  <span class="qm" aria-hidden="true">“</span>
+  <div><p id="qText"></p><cite id="qBy"></cite></div>
+</figure>
+
+<section class="card" aria-label="루틴 체크표">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>루틴이 없어요. ‘루틴 편집’에서 추가해 보세요.</div>
+  <form class="add" id="add" hidden>
+    <input id="newName" maxlength="40" placeholder="새 루틴 이름 (예: 일기 쓰기)" aria-label="새 루틴 이름">
+    <button class="btn" type="submit">추가</button>
+  </form>
+</section>
+
+<section class="sum" aria-label="달성도">
+  <h2 id="sumTitle">이번 주 달성도</h2>
+  <div class="big">
+    <span class="pct"><span id="pct">0</span><small>%</small></span>
+    <span class="cnt" id="cnt">0 / 0칸</span>
+    <p class="msg" id="msg"></p>
+  </div>
+  <div class="track"><i id="bar"></i></div>
+  <div class="days" id="days"></div>
+</section>
+
+<details class="set" id="setBox">
+  <summary>⚙ 구글 시트 동기화 설정</summary>
+  <p>Apps Script에서 배포한 웹 앱 URL을 붙여넣으세요. 인터넷이 끊겨 있을 때는 이 기기에 저장했다가, 연결되면 자동으로 시트와 맞춰요.</p>
+  <div class="row">
+    <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" aria-label="동기화 URL">
+  </div>
+  <div class="row">
+    <button class="btn pri" id="saveUrl">저장</button>
+    <button class="btn" id="syncNow">지금 동기화</button>
+  </div>
+</details>
+</div>
+
+<script>
+{
+const DAYS=['일','월','화','수','목','금','토'];
+const DEF=[['r1','물 텀블러 2잔 마시기'],['r2','운동 가기 (방배근린공원)'],['r3','자세교정 스트레칭'],['r4','독서하기'],['r5','영단어 외우기'],['r6','공부하기'],['r7','방 청소하기']].map(([id,name])=>({id,name}));
+const QUOTES=[['천 리 길도 한 걸음부터.','속담'],['시작이 반이다.','속담'],['낙숫물이 댓돌을 뚫는다.','속담'],['티끌 모아 태산.','속담'],['늦었다고 생각할 때가 가장 빠를 때다.','격언'],['배우고 때때로 익히면 또한 기쁘지 아니한가.','공자, 『논어』'],['아는 것을 안다 하고 모르는 것을 모른다 하는 것, 이것이 아는 것이다.','공자, 『논어』'],['날마다 새로워지고, 또 날마다 새로워져라.','『대학』'],['흐르는 물은 썩지 않는다.','『여씨춘추』'],['배움에는 끝이 없다.','격언'],['하루라도 책을 읽지 않으면 입안에 가시가 돋는다.','안중근'],['너 자신을 알라.','델포이 신전의 격언'],['자기 자신을 이기는 것이 모든 승리 가운데 으뜸이다.','플라톤'],['잘 시작한 것은 이미 절반을 이룬 것이다.','아리스토텔레스'],['건강한 신체에 건강한 정신이 깃들기를.','유베날리스'],['오늘을 붙잡아라.','호라티우스'],['물방울이 바위를 뚫는 것은 힘이 아니라 끈기 덕분이다.','오비디우스'],['그들은 할 수 있다고 믿기에 할 수 있다.','베르길리우스'],['습관은 제2의 천성이다.','키케로'],['천천히, 그러나 꾸준히 가는 자가 경주에서 이긴다.','이솝 우화'],['근면은 행운의 어머니다.','세르반테스'],['서두르지 말되, 쉬지도 말라.','괴테'],['인내는 쓰다. 그러나 그 열매는 달다.','장자크 루소'],['잃어버린 시간은 다시 찾을 수 없다.','벤저민 프랭클린'],['내일 할 일이 있다면 오늘 하라.','벤저민 프랭클린'],['천재는 1%의 영감과 99%의 노력으로 이루어진다.','토머스 에디슨'],['가장 큰 영광은 넘어지지 않는 것이 아니라, 넘어질 때마다 일어서는 데 있다.','올리버 골드스미스'],['성공은 날마다 되풀이한 작은 노력들의 합이다.','로버트 콜리어'],['작은 기회에서 종종 위대한 일이 시작된다.','데모스테네스'],['한 번에 한 걸음씩.','격언']];
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const LS='routine-tracker.v1';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const sunday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wk=k=>'w:'+k;
+
+// ---------- local store ----------
+let S={items:{},dirty:{},url:'',last:0};
+try{const raw=JSON.parse(localStorage.getItem(LS)||'null');if(raw&&raw.items)S=Object.assign(S,raw)}catch(e){}
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const now=()=>Math.max(Date.now(),(S.last||0)+1);
+function put(k,v){const t=now();S.last=t;S.items[k]={v,t};S.dirty[k]=t;persist();scheduleSync(1500)}
+const routines=()=>{const it=S.items.routines;return it&&Array.isArray(it.v)?it.v:DEF};
+const weekChecks=k=>{const it=S.items[wk(k)];return it&&it.v&&it.v.c?it.v.c:{}};
+
+// ---------- view ----------
+let week=sunday(new Date()),edit=false;
+function render(){
+  const today=new Date();
+  const end=new Date(week);end.setDate(end.getDate()+6);
+  $('#range').textContent=`${week.getFullYear()}년 ${week.getMonth()+1}월 ${week.getDate()}일 (일) – ${end.getMonth()+1}월 ${end.getDate()}일 (토)`;
+  const isThis=key(sunday(today))===key(week);
+  $('#now').hidden=isThis;
+  $('#sumTitle').textContent=isThis?'이번 주 달성도':'이 주의 달성도';
+  const ti=isThis?today.getDay():-1;
+  const rs=routines(),checks=weekChecks(key(week));
+  let h='<div class="hd nm">루틴</div>'+DAYS.map((d,i)=>`<div class="hd${i===ti?' t':''}${i===0?' sun':''}${i===6?' sat':''}"><span>${d}</span></div>`).join('');
+  for(const r of rs){
+    const row=checks[r.id]||[];
+    h+=`<div class="nm">${edit?`<button class="del" data-del="${esc(r.id)}" aria-label="${esc(r.name)} 삭제">삭제</button>`:''}<span>${esc(r.name)}</span></div>`;
+    h+=DAYS.map((d,i)=>`<div class="cell${i===ti?' t':''}"><button class="ck" data-r="${esc(r.id)}" data-i="${i}" aria-pressed="${row[i]?'true':'false'}" aria-label="${esc(r.name)} ${d}요일"><span>${CHECK}</span></button></div>`).join('');
+  }
+  $('#grid').innerHTML=h;
+  $('#empty').hidden=rs.length>0;
+  $('#add').hidden=!edit;
+  $('#editBtn').textContent=edit?'완료':'루틴 편집';
+  stats(ti,rs,checks);
+  syncLabel();
+}
+function stats(ti,rs,checks){
+  const n=rs.length,total=n*7;let done=0;const per=DAYS.map(()=>0),byR=[];
+  for(const r of rs){const row=checks[r.id]||[];let c=0;for(let i=0;i<7;i++)if(row[i]){done++;per[i]++;c++}byR.push([r.name,c])}
+  const pct=total?Math.round(done/total*100):0;
+  $('#pct').textContent=pct;$('#cnt').textContent=`${done} / ${total}칸 체크`;$('#bar').style.width=pct+'%';
+  if(done){const best=per.indexOf(Math.max(...per));const top=byR.slice().sort((a,b)=>b[1]-a[1])[0];$('#msg').textContent=`가장 잘 지킨 요일은 ${DAYS[best]}요일, 가장 꾸준한 루틴은 ‘${top[0]}’ (${top[1]}일)이에요.`}
+  else $('#msg').textContent='아직 체크한 칸이 없어요. 오늘 한 루틴부터 체크해 보세요.';
+  $('#days').innerHTML='<div class="lb">요일별</div>'+per.map((v,i)=>{const p=n?Math.round(v/n*100):0;return `<div class="dc${i===ti?' t':''}"><b>${p}%</b><div class="col"><i style="height:${p}%"></i></div><span class="dn">${DAYS[i]}</span></div>`}).join('');
+}
+
+$('#grid').addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){put('routines',routines().filter(r=>r.id!==del.dataset.del));render();return}
+  const b=e.target.closest('.ck');if(!b)return;
+  const k=key(week),id=b.dataset.r,i=+b.dataset.i;
+  const c=JSON.parse(JSON.stringify(weekChecks(k)));
+  const row=(c[id]||[]).slice(0,7);while(row.length<7)row.push(0);
+  row[i]=row[i]?0:1;c[id]=row;
+  const names={};for(const r of routines())names[r.id]=r.name;
+  const prev=S.items[wk(k)];if(prev&&prev.v&&prev.v.n)for(const x in prev.v.n)if(!names[x])names[x]=prev.v.n[x];
+  put(wk(k),{c,n:names});render();
+});
+$('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#newName').value.trim();if(!v)return;put('routines',[...routines(),{id:'r'+Date.now().toString(36),name:v}]);$('#newName').value='';render()});
+$('#editBtn').addEventListener('click',()=>{edit=!edit;render()});
+const shift=n=>{const d=new Date(week);d.setDate(d.getDate()+n);week=d;render()};
+$('#prev').addEventListener('click',()=>shift(-7));
+$('#next').addEventListener('click',()=>shift(7));
+$('#now').addEventListener('click',()=>{week=sunday(new Date());render()});
+
+// ---------- sync ----------
+let syncing=false,timer=null,lastErr='',lastOk=0;
+function syncLabel(){
+  const n=Object.keys(S.dirty).length,d=$('#dot'),t=$('#syncText');
+  if(!S.url){d.className='dot';t.textContent='이 기기에만 저장 중 · 아래에서 구글 시트 동기화를 설정하세요';return}
+  if(!navigator.onLine){d.className='dot off';t.textContent=`오프라인 · 이 기기에 저장 중${n?` (올릴 기록 ${n}건)`:''}`;return}
+  if(syncing){d.className='dot wait';t.textContent='동기화 중…';return}
+  if(lastErr){d.className='dot off';t.textContent='동기화 실패 · '+lastErr;return}
+  if(n){d.className='dot wait';t.textContent=`올릴 기록 ${n}건 대기 중`;return}
+  d.className='dot ok';t.textContent='구글 시트와 동기화됨'+(lastOk?` · ${new Date(lastOk).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`:'');
+}
+function scheduleSync(ms){clearTimeout(timer);timer=setTimeout(sync,ms)}
+async function sync(){
+  if(!S.url||syncing||!navigator.onLine){syncLabel();return}
+  syncing=true;lastErr='';syncLabel();
+  const sent={};const items=Object.keys(S.dirty).filter(k=>S.items[k]).map(k=>{sent[k]=S.items[k].t;return{k,v:S.items[k].v,t:S.items[k].t}});
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+    const r=await fetch(S.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({items}),signal:ctl.signal,redirect:'follow'});
+    clearTimeout(to);
+    const j=await r.json();
+    if(!j||!j.ok)throw new Error(j&&j.error?j.error:'응답 오류');
+    for(const it of j.items||[]){
+      if(!it||typeof it.k!=='string')continue;
+      const loc=S.items[it.k];
+      if(!loc||Number(it.t)>loc.t)S.items[it.k]={v:it.v,t:Number(it.t)};
+      if(Number(it.t)>(S.last||0))S.last=Number(it.t);
+    }
+    for(const k in sent)if(S.dirty[k]===sent[k])delete S.dirty[k];
+    persist();lastOk=Date.now();
+  }catch(e){lastErr=e&&e.name==='AbortError'?'응답이 늦어요':'URL과 배포 설정을 확인해 주세요'}
+  syncing=false;render();
+  if(Object.keys(S.dirty).length&&!lastErr)scheduleSync(800);
+}
+$('#url').value=S.url||'';
+if(!S.url)$('#setBox').open=true;
+$('#saveUrl').addEventListener('click',()=>{const v=$('#url').value.trim();if(v&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(v)){lastErr='Apps Script 웹 앱 URL이 아니에요';syncLabel();return}S.url=v;if(!S.items.routines)S.items.routines={v:DEF,t:1};for(const k in S.items)S.dirty[k]=S.items[k].t;persist();lastErr='';sync()});
+$('#syncNow').addEventListener('click',()=>sync());
+addEventListener('online',()=>{syncLabel();scheduleSync(300)});
+addEventListener('offline',syncLabel);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();scheduleSync(300)}});
+setInterval(()=>{if(!document.hidden)sync()},60000);
+
+// ---------- quote ----------
+{const t=new Date();const n=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5);const q=QUOTES[((n*7)%QUOTES.length+QUOTES.length)%QUOTES.length];$('#qText').textContent=q[0];$('#qBy').textContent='— '+q[1]}
+
+// ---------- install / offline ----------
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
+$('#install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('#install').hidden=true});
+addEventListener('appinstalled',()=>{$('#install').hidden=true});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+render();
+scheduleSync(500);
+}
+</script>
+</body>
+</html>
